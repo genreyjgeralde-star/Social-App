@@ -79,7 +79,8 @@ export default function EditPost() {
         description: description.trim(),
         image: image || undefined,
       });
-      router.replace(`/post/${postId}`);
+      Alert.alert("Success", "Post updated successfully");
+      router.replace("/(authenticated)/(tabs)/home");
     } catch (error: any) {
       const message = error.response?.data?.error || error.response?.data?.message || "Failed to update post";
       Alert.alert("Error", message);

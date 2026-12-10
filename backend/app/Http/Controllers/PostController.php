@@ -183,7 +183,7 @@ class PostController extends Controller
     /**
      * Delete a post
      */
-    public function destroy(Post $post)
+    public function destroy(Request $request, Post $post)
     {
         // Check ownership
         if ($post->user_id !== $request->user()->id) {
