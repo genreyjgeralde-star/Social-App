@@ -1,20 +1,36 @@
 import React, { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import Field from "../../components/Field";
 import Button from "../../components/Button";
 import { colors } from "../../theme/colors";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Login() {
   const router = useRouter();
+  const { login, isLoading: authLoading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const onLogin = () => {
-    // TODO: call your auth API here
-    router.replace("/(authenticated)/(tabs)/home");
+  const onLogin = async () => {
+    if (!email || !password) {
+      Alert.alert("Error", "Please fill in all fields.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await login(email, password);
+      router.replace("/(authenticated)/(tabs)/home");
+    } catch (error: any) {
+      const message = error.response?.data?.error || error.response?.data?.message || "Invalid credentials";
+      Alert.alert("Login Failed", message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -47,7 +63,7 @@ export default function Login() {
               secure
               autoCapitalize="none"
             />
-            <Button title="Log in" onPress={onLogin} />
+            <Button title={loading || authLoading ? "Logging in..." : "Log in"} onPress={onLogin} />
           </View>
 
           <View style={styles.footer}>

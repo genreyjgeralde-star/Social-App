@@ -1,25 +1,45 @@
 import React, { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import Field from "../../components/Field";
 import Button from "../../components/Button";
 import { colors } from "../../theme/colors";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Register() {
   const router = useRouter();
+  const { register, isLoading: authLoading } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const mismatch = confirm.length > 0 && password !== confirm;
 
-  const onRegister = () => {
-    if (mismatch) return;
-    // TODO: call your register API here
-    router.replace("/(authenticated)/(tabs)/home");
+  const onRegister = async () => {
+    if (!name || !email || !password || !confirm) {
+      Alert.alert("Error", "Please fill in all fields.");
+      return;
+    }
+
+    if (mismatch) {
+      Alert.alert("Error", "Passwords don't match.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await register(name, email, password);
+      router.replace("/(authenticated)/(tabs)/home");
+    } catch (error: any) {
+      const message = error.response?.data?.error || error.response?.data?.message || "Registration failed";
+      Alert.alert("Registration Failed", message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -70,7 +90,7 @@ export default function Register() {
               autoCapitalize="none"
             />
             {mismatch && <Text style={styles.error}>Passwords don't match.</Text>}
-            <Button title="Create account" onPress={onRegister} />
+            <Button title={loading || authLoading ? "Creating account..." : "Create account"} onPress={onRegister} />
           </View>
 
           <View style={styles.footer}>

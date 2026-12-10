@@ -1,27 +1,40 @@
 import React from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import Button from "../../../components/Button";
 import { colors } from "../../../theme/colors";
-import { currentUser as user } from "../../../data/mock";
-
-const details: { icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
-  { icon: "mail-outline", label: user.email },
-  { icon: "location-outline", label: user.location },
-  { icon: "link-outline", label: user.website },
-  { icon: "calendar-outline", label: user.joined },
-];
-
-const stats = [
-  { label: "Posts", value: user.posts },
-  { label: "Followers", value: user.followers },
-  { label: "Following", value: user.following },
-];
+import { useAuth } from "../../../context/AuthContext";
 
 export default function Profile() {
   const router = useRouter();
+  const { user, logout } = useAuth();
+
+  const details: { icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
+    { icon: "mail-outline", label: user?.email || "" },
+    { icon: "location-outline", label: user?.location || "" },
+    { icon: "link-outline", label: user?.website || "" },
+    { icon: "calendar-outline", label: user?.joined || "" },
+  ];
+
+  const stats = [
+    { label: "Posts", value: user?.posts || 0 },
+    { label: "Followers", value: user?.followers || 0 },
+    { label: "Following", value: user?.following || 0 },
+  ];
+
+  const handleLogout = async () => {
+    await logout();
+    router.replace("/login");
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -29,11 +42,11 @@ export default function Profile() {
         <View style={styles.banner} />
 
         <View style={styles.body}>
-          <Image source={user.avatar} style={styles.avatar} />
+          <Image source={user?.avatar} style={styles.avatar} />
 
-          <Text style={styles.name}>{user.name}</Text>
-          <Text style={styles.username}>@{user.username}</Text>
-          <Text style={styles.bio}>{user.bio}</Text>
+          <Text style={styles.name}>{user?.name || "User"}</Text>
+          <Text style={styles.username}>@{user?.username || "username"}</Text>
+          <Text style={styles.bio}>{user?.bio || "No bio yet."}</Text>
 
           <View style={{ marginTop: 16 }}>
             <Button
@@ -47,7 +60,10 @@ export default function Profile() {
 
           <View style={styles.stats}>
             {stats.map((s, i) => (
-              <View key={s.label} style={[styles.stat, i > 0 && styles.statDivider]}>
+              <View
+                key={s.label}
+                style={[styles.stat, i > 0 && styles.statDivider]}
+              >
                 <Text style={styles.statValue}>{s.value}</Text>
                 <Text style={styles.statLabel}>{s.label}</Text>
               </View>
@@ -56,14 +72,17 @@ export default function Profile() {
 
           <View style={styles.card}>
             {details.map((d, i) => (
-              <View key={d.label} style={[styles.detailRow, i > 0 && styles.detailBorder]}>
+              <View
+                key={d.label}
+                style={[styles.detailRow, i > 0 && styles.detailBorder]}
+              >
                 <Ionicons name={d.icon} size={18} color={colors.purpleLight} />
                 <Text style={styles.detailText}>{d.label}</Text>
               </View>
             ))}
           </View>
 
-          <Pressable style={styles.logout} onPress={() => router.replace("/login")}>
+          <Pressable style={styles.logout} onPress={handleLogout}>
             <Ionicons name="log-out-outline" size={18} color={colors.danger} />
             <Text style={styles.logoutText}>Log out</Text>
           </Pressable>
@@ -75,7 +94,12 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  banner: { height: 120, backgroundColor: colors.purpleSoft, borderBottomWidth: 1, borderBottomColor: colors.purpleBorder },
+  banner: {
+    height: 120,
+    backgroundColor: colors.purpleSoft,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.purpleBorder,
+  },
   body: { paddingHorizontal: 20, paddingBottom: 32 },
   avatar: {
     width: 96,
@@ -110,9 +134,21 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 16,
   },
-  detailRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
+  detailRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 14,
+  },
   detailBorder: { borderTopWidth: 1, borderTopColor: colors.border },
   detailText: { color: colors.text, fontSize: 15 },
-  logout: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 24, padding: 12 },
+  logout: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 24,
+    padding: 12,
+  },
   logoutText: { color: colors.danger, fontSize: 15, fontWeight: "600" },
 });
