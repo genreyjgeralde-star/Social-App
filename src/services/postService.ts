@@ -6,6 +6,8 @@ export interface User {
   id: number;
   name: string;
   email: string;
+  profile_picture_path?: string | null;
+  profile_picture_url?: string | null;
 }
 
 export interface Post {
@@ -38,6 +40,19 @@ export interface UpdatePostData {
     name?: string;
     type?: string;
   };
+}
+
+export interface ProfilePictureData {
+  image: {
+    uri: string;
+    name?: string;
+    type?: string;
+  };
+}
+
+export interface ProfilePictureResponse {
+  message: string;
+  profile_picture_url: string | null;
 }
 
 const postService = {
@@ -103,6 +118,29 @@ const postService = {
   // Delete post
   async deletePost(id: number): Promise<void> {
     await api.delete(`/posts/${id}`);
+  },
+
+  // Update profile picture
+  async updateProfilePicture(data: ProfilePictureData): Promise<ProfilePictureResponse> {
+    const formData = new FormData();
+    formData.append('image', {
+      uri: data.image.uri,
+      name: data.image.name || 'profile.jpg',
+      type: data.image.type || 'image/jpeg',
+    } as any);
+
+    const response = await api.post('/profile-picture', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  // Remove profile picture
+  async removeProfilePicture(): Promise<{ message: string }> {
+    const response = await api.delete('/profile-picture');
+    return response.data;
   },
 };
 

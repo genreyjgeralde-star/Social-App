@@ -16,7 +16,7 @@ class PostController extends Controller
      */
     public function index()
     {
-        $posts = Post::with('user:id,name,email')
+        $posts = Post::with('user:id,name,email,profile_picture_path')
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function ($post) {
@@ -31,6 +31,7 @@ class PostController extends Controller
                         'id' => $post->user->id,
                         'name' => $post->user->name,
                         'email' => $post->user->email,
+                        'profile_picture_url' => $post->user->profile_picture_url,
                     ],
                     'created_at' => $post->created_at,
                     'updated_at' => $post->updated_at,

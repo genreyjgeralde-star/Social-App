@@ -19,7 +19,7 @@ const storage = {
   },
 };
 
-import { authApi } from "../api";
+import { authApi, api } from "../api";
 
 interface AuthContextType {
   user: any | null;
@@ -29,6 +29,7 @@ interface AuthContextType {
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   getCurrentUser: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -45,6 +46,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const token = await storage.getItem('token');
         if (token) {
           setToken(token);
+          // Fetch user data from API
+          try {
+            const data = await authApi.getUser();
+            setUser(data);
+          } catch (error) {
+            console.warn("Failed to load user data:", error);
+            // If token is invalid, clear it
+            await storage.removeItem('token');
+            setToken(null);
+          }
         }
       } catch (error) {
         console.warn("Failed to load auth state:", error);
@@ -114,6 +125,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  // Refresh user data from API (e.g., after profile picture update)
+  const refreshUser = async () => {
+    if (!token) return;
+    try {
+      const data = await authApi.getUser();
+      setUser(data);
+    } catch (error) {
+      console.error('Failed to refresh user:', error);
+    }
+  };
+
   return (
     <AuthContext.Provider value={{
       user,
@@ -122,7 +144,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       login,
       register,
       logout,
-      getCurrentUser
+      getCurrentUser,
+      refreshUser
     }}>
       {children}
     </AuthContext.Provider>

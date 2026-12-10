@@ -37,7 +37,13 @@ function PostCard({ post, onPress }: { post: Post; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={styles.post}>
       <View style={styles.row}>
-        <View style={styles.avatar} />
+        <View style={styles.avatarContainer}>
+          {post.user.profile_picture_url ? (
+            <Image source={{ uri: post.user.profile_picture_url }} style={styles.avatar} />
+          ) : (
+            <View style={styles.avatar} />
+          )}
+        </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.name}>{post.user.name}</Text>
           <Text style={styles.meta}>
@@ -207,6 +213,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
     borderWidth: 1,
     borderColor: colors.purpleBorder,
+  },
+  avatarContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    overflow: 'hidden',
   },
   name: { color: colors.text, fontSize: 15, fontWeight: "700" },
   meta: { color: colors.textMuted, fontSize: 13, marginTop: 1 },

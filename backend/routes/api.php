@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\ProfilePictureController;
 
 // Public auth routes (no auth required)
 Route::post('/register', [RegisterController::class, 'register']);
@@ -23,4 +24,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/posts/{post}', [PostController::class, 'show']);
     Route::match(['post', 'put'], '/posts/{post}', [PostController::class, 'update']);
     Route::delete('/posts/{post}', [PostController::class, 'destroy']);
+
+    // Profile picture routes
+    Route::post('/profile-picture', [ProfilePictureController::class, 'update']);
+    Route::delete('/profile-picture', [ProfilePictureController::class, 'destroy']);
 });
