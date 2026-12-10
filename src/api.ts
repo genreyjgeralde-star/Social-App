@@ -96,30 +96,6 @@ export const authApi = {
   getCsrfCookie: async () => {
     await api.get('/sanctum/csrf-cookie');
   },
-
-  // Update post
-  updatePost: async (id: number, data: UpdatePostData) => {
-    const formData = new FormData();
-    formData.append('title', data.title);
-    formData.append('description', data.description);
-    // For Laravel, we need to send _method=PUT for FormData support
-    formData.append('_method', 'PUT');
-
-    if (data.image) {
-      formData.append('image', {
-        uri: data.image.uri,
-        name: data.image.name || 'post.jpg',
-        type: data.image.type || 'image/jpeg',
-      } as any);
-    }
-
-    const response = await authApi.post(`/posts/${id}`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-    return response.data;
-  },
 };
 
-export default api;
+export { api };

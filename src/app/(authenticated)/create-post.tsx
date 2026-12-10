@@ -2,11 +2,13 @@ import React, { useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
   Alert,
+  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -74,6 +76,7 @@ export default function CreatePost() {
       });
       router.replace("/(authenticated)/(tabs)/home");
     } catch (error: any) {
+      console.log("Create post error:", error);
       const message =
         error.response?.data?.error ||
         error.response?.data?.message ||

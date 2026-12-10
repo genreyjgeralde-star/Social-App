@@ -1,4 +1,4 @@
-import { authApi } from '../api';
+import { authApi, api } from '../api';
 import { Platform } from 'react-native';
 
 // Types
@@ -43,7 +43,7 @@ export interface UpdatePostData {
 const postService = {
   // Get all posts for feed
   async getPosts(): Promise<Post[]> {
-    const response = await authApi.get('/posts');
+    const response = await api.get('/posts');
     return response.data;
   },
 
@@ -61,7 +61,8 @@ const postService = {
       } as any);
     }
 
-    const response = await authApi.post('/posts', formData, {
+    // Use api directly for FormData to avoid interceptor issues
+    const response = await api.post('/posts', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -71,7 +72,7 @@ const postService = {
 
   // Get single post
   async getPost(id: number): Promise<Post> {
-    const response = await authApi.get(`/posts/${id}`);
+    const response = await api.get(`/posts/${id}`);
     return response.data;
   },
 
@@ -91,7 +92,7 @@ const postService = {
       } as any);
     }
 
-    const response = await authApi.post(`/posts/${id}`, formData, {
+    const response = await api.post(`/posts/${id}`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -101,7 +102,7 @@ const postService = {
 
   // Delete post
   async deletePost(id: number): Promise<void> {
-    await authApi.delete(`/posts/${id}`);
+    await api.delete(`/posts/${id}`);
   },
 };
 

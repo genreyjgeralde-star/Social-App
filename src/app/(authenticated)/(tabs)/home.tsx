@@ -1,10 +1,34 @@
 import React, { useState, useEffect } from "react";
-import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View, Alert } from "react-native";
+import {
+  FlatList,
+  Image,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+  Alert,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
 import { colors } from "../../../theme/colors";
 import postService, { Post } from "../../../services/postService";
+
+// Format time utility - moved outside component for PostCard access
+const formatTime = (dateString: string) => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return "now";
+  if (diffMins < 60) return `${diffMins}m`;
+  if (diffHours < 24) return `${diffHours}h`;
+  return `${diffDays}d`;
+};
 
 function PostCard({ post, onPress }: { post: Post; onPress: () => void }) {
   const [liked, setLiked] = useState(false);
@@ -17,10 +41,14 @@ function PostCard({ post, onPress }: { post: Post; onPress: () => void }) {
         <View style={{ flex: 1 }}>
           <Text style={styles.name}>{post.user.name}</Text>
           <Text style={styles.meta}>
-            @{post.user.email.split('@')[0]} · {formatTime(post.created_at)}
+            @{post.user.email.split("@")[0]} · {formatTime(post.created_at)}
           </Text>
         </View>
-        <Ionicons name="ellipsis-horizontal" size={18} color={colors.textMuted} />
+        <Ionicons
+          name="ellipsis-horizontal"
+          size={18}
+          color={colors.textMuted}
+        />
       </View>
 
       <Text style={styles.text}>{post.title}</Text>
@@ -28,12 +56,20 @@ function PostCard({ post, onPress }: { post: Post; onPress: () => void }) {
 
       {post.image_url && (
         <View style={styles.imageContainer}>
-          <Image source={{ uri: post.image_url }} style={styles.image} resizeMode="cover" />
+          <Image
+            source={{ uri: post.image_url }}
+            style={styles.image}
+            resizeMode="cover"
+          />
         </View>
       )}
 
       <View style={styles.actions}>
-        <Pressable style={styles.action} onPress={() => setLiked((l) => !l)} hitSlop={8}>
+        <Pressable
+          style={styles.action}
+          onPress={() => setLiked((l) => !l)}
+          hitSlop={8}
+        >
           <Ionicons
             name={liked ? "heart" : "heart-outline"}
             size={20}
@@ -59,26 +95,16 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const formatTime = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-
-    if (diffMins < 1) return 'now';
-    if (diffMins < 60) return `${diffMins}m`;
-    if (diffHours < 24) return `${diffHours}h`;
-    return `${diffDays}d`;
-  };
-
   const loadPosts = async () => {
     try {
       const data = await postService.getPosts();
       setPosts(data);
     } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.message || 'Failed to load posts');
+      console.error("Error loading posts:", error);
+      Alert.alert(
+        "Error",
+        error.response?.data?.message || "Failed to load posts",
+      );
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -95,7 +121,7 @@ export default function Home() {
   }, []);
 
   const handleCreatePost = () => {
-    router.push('/create-post');
+    router.push("/create-post");
   };
 
   if (loading) {
@@ -123,13 +149,21 @@ export default function Home() {
           />
         )}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.purple]} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[colors.purple]}
+          />
         }
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 100 }}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Ionicons name="images-outline" size={48} color={colors.textMuted} />
+            <Ionicons
+              name="images-outline"
+              size={48}
+              color={colors.textMuted}
+            />
             <Text style={styles.emptyText}>No posts yet</Text>
             <Text style={styles.emptySubtext}>Create the first post!</Text>
             <Pressable style={styles.createButton} onPress={handleCreatePost}>
@@ -148,7 +182,7 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  loading: { flex: 1, justifyContent: "center", alignItems: "center" },
   loadingText: { color: colors.textMuted, fontSize: 16 },
   header: {
     paddingHorizontal: 16,
@@ -196,15 +230,15 @@ const styles = StyleSheet.create({
   action: { flexDirection: "row", alignItems: "center", gap: 6 },
   actionText: { color: colors.textMuted, fontSize: 13, fontWeight: "600" },
   fab: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 24,
     right: 24,
     width: 56,
     height: 56,
     borderRadius: 28,
     backgroundColor: colors.purple,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     elevation: 4,
     shadowColor: colors.purple,
     shadowOffset: { width: 0, height: 4 },
@@ -213,12 +247,22 @@ const styles = StyleSheet.create({
   },
   empty: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     paddingHorizontal: 32,
   },
-  emptyText: { color: colors.text, fontSize: 20, fontWeight: '600', marginTop: 16 },
-  emptySubtext: { color: colors.textMuted, fontSize: 14, marginTop: 4, textAlign: 'center' },
+  emptyText: {
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: "600",
+    marginTop: 16,
+  },
+  emptySubtext: {
+    color: colors.textMuted,
+    fontSize: 14,
+    marginTop: 4,
+    textAlign: "center",
+  },
   createButton: {
     marginTop: 20,
     paddingHorizontal: 24,
@@ -226,5 +270,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.purple,
     borderRadius: 8,
   },
-  createButtonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  createButtonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });
