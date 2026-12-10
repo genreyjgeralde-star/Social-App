@@ -1,14 +1,23 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { Platform } from "react-native";
+import * as SecureStore from "expo-secure-store";
 
-// Use AsyncStorage for native, localStorage for web
-const storage = Platform.OS === "web"
-  ? {
-      getItem: (key: string) => Promise.resolve(localStorage.getItem(key) || null),
-      setItem: (key: string, value: string) => Promise.resolve(localStorage.setItem(key, value)),
-      removeItem: (key: string) => Promise.resolve(localStorage.removeItem(key)),
+// Use expo-secure-store for all platforms (works in Expo Go)
+const storage = {
+  getItem: async (key: string): Promise<string | null> => {
+    try {
+      return await SecureStore.getItemAsync(key);
+    } catch {
+      return null;
     }
-  : require("@react-native-async-storage/async-storage").default;
+  },
+  setItem: async (key: string, value: string): Promise<void> => {
+    await SecureStore.setItemAsync(key, value);
+  },
+  removeItem: async (key: string): Promise<void> => {
+    await SecureStore.deleteItemAsync(key);
+  },
+};
 
 import { authApi } from "../api";
 
@@ -54,7 +63,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setUser(data.user);
       setToken(data.token);
     } catch (error: any) {
-      throw new Error(error.response?.data?.message || "Login failed");
+      console.log('Login error details:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status,
+        config: error.config?.url,
+      });
+      throw new Error(error.response?.data?.message || error.message || "Login failed");
     } finally {
       setIsLoading(false);
     }
@@ -68,7 +83,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setUser(data.user);
       setToken(data.token);
     } catch (error: any) {
-      throw new Error(error.response?.data?.message || "Registration failed");
+      console.log('Register error details:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status,
+        config: error.config?.url,
+      });
+      throw new Error(error.response?.data?.message || error.message || "Registration failed");
     } finally {
       setIsLoading(false);
     }

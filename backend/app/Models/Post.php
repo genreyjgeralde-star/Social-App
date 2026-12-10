@@ -2,27 +2,26 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['title', 'description', 'image_url', 'user_id'])]
+#[Fillable(['title', 'description', 'image_path', 'user_id'])]
 #[Hidden(['user_id'])]
-class Post extends Authenticatable
+class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory;
 
     /**
      * The attributes that are mass assignable.
      *
      * @var array
      */
-    protected $fillable = ['title', 'description', 'image_url', 'user_id'];
+    protected $fillable = ['title', 'description', 'image_path', 'user_id'];
 
     /**
      * The attributes that should be cast.
@@ -32,7 +31,6 @@ class Post extends Authenticatable
     protected function casts(): array
     {
         return [
-            'image_url' => 'string',
             'user_id' => 'integer',
         ];
     }
@@ -47,17 +45,21 @@ class Post extends Authenticatable
     ];
 
     /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = [];
-
-    /**
      * Get the user that owns the post.
      */
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Get the full image URL for the post.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        if ($this->image_path) {
+            return url('storage/' . $this->image_path);
+        }
+        return null;
     }
 }

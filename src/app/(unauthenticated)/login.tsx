@@ -1,5 +1,13 @@
 import React, { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, Alert } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  Alert,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,7 +34,11 @@ export default function Login() {
       await login(email, password);
       router.replace("/(authenticated)/(tabs)/home");
     } catch (error: any) {
-      const message = error.response?.data?.error || error.response?.data?.message || "Invalid credentials";
+      console.log("Login error:", error);
+      const message =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        "Invalid credentials";
       Alert.alert("Login Failed", message);
     } finally {
       setLoading(false);
@@ -35,13 +47,21 @@ export default function Login() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+        >
           <View style={styles.logo}>
             <Ionicons name="chatbubbles" size={28} color="#fff" />
           </View>
           <Text style={styles.title}>Welcome back</Text>
-          <Text style={styles.subtitle}>Log in to see what your team is sharing.</Text>
+          <Text style={styles.subtitle}>
+            Log in to see what your team is sharing.
+          </Text>
 
           <View style={styles.card}>
             <Field
@@ -63,7 +83,10 @@ export default function Login() {
               secure
               autoCapitalize="none"
             />
-            <Button title={loading || authLoading ? "Logging in..." : "Log in"} onPress={onLogin} />
+            <Button
+              title={loading || authLoading ? "Logging in..." : "Log in"}
+              onPress={onLogin}
+            />
           </View>
 
           <View style={styles.footer}>
@@ -91,8 +114,19 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginBottom: 20,
   },
-  title: { color: colors.text, fontSize: 26, fontWeight: "700", textAlign: "center" },
-  subtitle: { color: colors.textMuted, fontSize: 15, textAlign: "center", marginTop: 6, marginBottom: 28 },
+  title: {
+    color: colors.text,
+    fontSize: 26,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  subtitle: {
+    color: colors.textMuted,
+    fontSize: 15,
+    textAlign: "center",
+    marginTop: 6,
+    marginBottom: 28,
+  },
   card: {
     backgroundColor: colors.surface,
     borderWidth: 1,

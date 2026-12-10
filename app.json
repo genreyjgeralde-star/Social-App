@@ -8,9 +8,18 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0d1117",
     "newArchEnabled": true,
-    "ios": { "supportsTablet": true },
-    "android": { "backgroundColor": "#0d1117" },
-    "web": { "bundler": "metro" },
-    "plugins": ["expo-router"]
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "backgroundColor": "#0d1117"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ]
   }
 }
