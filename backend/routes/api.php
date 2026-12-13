@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProfilePictureController;
+use App\Http\Controllers\ProfileController;
 
 // Public auth routes (no auth required)
 Route::post('/register', [RegisterController::class, 'register']);
@@ -29,6 +30,12 @@ Route::middleware('auth:sanctum')->group(function () {
     // Profile picture routes
     Route::post('/profile-picture', [ProfilePictureController::class, 'update']);
     Route::delete('/profile-picture', [ProfilePictureController::class, 'destroy']);
+
+    // Profile routes
+    Route::post('/profile', [ProfileController::class, 'update']);
+    Route::get('/profile', function () {
+        return auth()->user();
+    });
 
     // Comment routes
     Route::get('/posts/{post}/comments', [CommentController::class, 'index']);

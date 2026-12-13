@@ -69,6 +69,16 @@ export interface CommentData {
   content: string;
 }
 
+export interface ProfileUpdateData {
+  hometown?: string;
+  birthdate?: string;
+}
+
+export interface ProfileUpdateResponse {
+  message: string;
+  user: User;
+}
+
 const postService = {
   // Get all posts for feed
   async getPosts(): Promise<Post[]> {
@@ -154,6 +164,12 @@ const postService = {
   // Remove profile picture
   async removeProfilePicture(): Promise<{ message: string }> {
     const response = await api.delete('/profile-picture');
+    return response.data;
+  },
+
+  // Update profile info (hometown, birthdate)
+  async updateProfile(data: ProfileUpdateData): Promise<ProfileUpdateResponse> {
+    const response = await api.post('/profile', data);
     return response.data;
   },
 

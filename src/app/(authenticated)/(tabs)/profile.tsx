@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Image,
   Pressable,
@@ -8,9 +8,10 @@ import {
   View,
   Alert,
   ActivityIndicator,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import Button from "../../../components/Button";
@@ -23,15 +24,19 @@ export default function Profile() {
   const { user, logout, refreshUser } = useAuth();
   const [userPosts, setUserPosts] = useState<Post[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
-  const [profilePicture, setProfilePicture] = useState<{ uri: string; name?: string; type?: string } | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [profilePicture, setProfilePicture] = useState<{
+    uri: string;
+    name?: string;
+    type?: string;
+  } | null>(null);
   const [uploadingProfilePic, setUploadingProfilePic] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  const loadUserPosts = async () => {
+  const loadUserPosts = useCallback(async () => {
     if (!user) return;
     try {
       setLoadingPosts(true);
-      // Fetch all posts and filter by current user
       const allPosts = await postService.getPosts();
       const posts = allPosts.filter((post) => post.user_id === user.id);
       setUserPosts(posts);
@@ -40,7 +45,25 @@ export default function Profile() {
     } finally {
       setLoadingPosts(false);
     }
+  }, [user]);
+
+  const onRefresh = async () => {
+    try {
+      setRefreshing(true);
+      await refreshUser();
+      await loadUserPosts();
+    } catch (error: any) {
+      console.error("Error refreshing profile:", error);
+    } finally {
+      setRefreshing(false);
+    }
   };
+
+  useFocusEffect(
+    useCallback(() => {
+      loadUserPosts();
+    }, [loadUserPosts]),
+  );
 
   useEffect(() => {
     loadUserPosts();
@@ -48,9 +71,11 @@ export default function Profile() {
 
   const details: { icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
     { icon: "mail-outline", label: user?.email || "" },
-    { icon: "location-outline", label: user?.location || "" },
-    { icon: "link-outline", label: user?.website || "" },
-    { icon: "calendar-outline", label: user?.joined || "" },
+    { icon: "location-outline", label: user?.hometown || "Not set" },
+    {
+      icon: "cake-outline",
+      label: user?.birthdate ? formatBirthdate(user.birthdate) : "Not set",
+    },
   ];
 
   const stats = [
@@ -69,8 +94,13 @@ export default function Profile() {
     }
   };
 
+  const handleEditProfile = async () => {
+    router.push("/edit-profile");
+  };
+
   const handleEditPost = (postId: number) => {
-    router.push(`/edit-post/${postId}`);
+    // TODO: navigate to edit post screen, e.g. router.push(`/edit-post/${postId}`)
+    console.log("Edit post:", postId);
   };
 
   const handleDeletePost = async (postId: number) => {
@@ -85,7 +115,7 @@ export default function Profile() {
           onPress: async () => {
             try {
               await postService.deletePost(postId);
-              setUserPosts(userPosts.filter((p) => p.id !== postId));
+              setUserPosts((prev) => prev.filter((p) => p.id !== postId));
               Alert.alert("Success", "Post deleted successfully");
             } catch (error: any) {
               console.log("Delete post error:", error);
@@ -103,16 +133,18 @@ export default function Profile() {
   const pickProfilePicture = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert("Permission needed", "Please allow access to your photos to upload a profile picture.");
+      Alert.alert(
+        "Permission needed",
+        "Please allow access to your photos to upload a profile picture.",
+      );
       return;
     }
 
-    // Show loading while picking/cropping
     setUploadingProfilePic(true);
 
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
+        mediaTypes: ["images"],
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.8,
@@ -122,18 +154,11 @@ export default function Profile() {
         const asset = result.assets[0];
         const imageData = {
           uri: asset.uri,
-          name: asset.fileName || 'profile.jpg',
-          type: asset.mimeType || 'image/jpeg',
+          name: asset.fileName || "profile.jpg",
+          type: asset.mimeType || "image/jpeg",
         };
 
-        // Update local state for preview
-        setProfilePicture({
-          uri: asset.uri,
-          name: asset.fileName || 'profile.jpg',
-          type: asset.mimeType || 'image/jpeg',
-        });
-
-        // Upload with the image data directly (not relying on state closure)
+        setProfilePicture(imageData);
         await uploadProfilePicture(imageData);
       }
     } catch (error) {
@@ -143,19 +168,25 @@ export default function Profile() {
     }
   };
 
-  const uploadProfilePicture = async (imageData?: { uri: string; name?: string; type?: string }) => {
+  const uploadProfilePicture = async (imageData?: {
+    uri: string;
+    name?: string;
+    type?: string;
+  }) => {
     const imageToUpload = imageData || profilePicture;
     if (!imageToUpload) return;
 
     try {
       setUploadingProfilePic(true);
       await postService.updateProfilePicture({ image: imageToUpload });
-      // Refresh user data from auth context
       await refreshUser();
       Alert.alert("Success", "Profile picture updated successfully");
       setProfilePicture(null);
     } catch (error: any) {
-      Alert.alert("Error", error.response?.data?.message || "Failed to update profile picture");
+      Alert.alert(
+        "Error",
+        error.response?.data?.message || "Failed to update profile picture",
+      );
     } finally {
       setUploadingProfilePic(false);
     }
@@ -173,39 +204,62 @@ export default function Profile() {
           onPress: async () => {
             try {
               await postService.removeProfilePicture();
+              await refreshUser();
               Alert.alert("Success", "Profile picture removed");
             } catch (error: any) {
-              Alert.alert("Error", error.response?.data?.message || "Failed to remove profile picture");
+              Alert.alert(
+                "Error",
+                error.response?.data?.message ||
+                  "Failed to remove profile picture",
+              );
             }
           },
         },
-      ]
+      ],
     );
   };
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[colors.purple]}
+          />
+        }
+      >
         <View style={styles.banner} />
 
         <View style={styles.body}>
           <View style={styles.avatarContainer}>
             {user?.profile_picture_url ? (
-              <Image source={{ uri: user.profile_picture_url }} style={styles.avatar} />
+              <Image
+                source={{ uri: user.profile_picture_url }}
+                style={styles.avatar}
+              />
             ) : profilePicture ? (
-              <Image source={{ uri: profilePicture.uri }} style={styles.avatar} />
+              <Image
+                source={{ uri: profilePicture.uri }}
+                style={styles.avatar}
+              />
             ) : (
               <Image source={user?.avatar} style={styles.avatar} />
             )}
-            <Pressable style={styles.avatarOverlay} onPress={pickProfilePicture}>
+            <Pressable
+              style={styles.avatarOverlay}
+              onPress={pickProfilePicture}
+            >
               <Ionicons name="camera-outline" size={28} color="#fff" />
             </Pressable>
-                        {/* Loading overlay */}
+
             {uploadingProfilePic && (
               <View style={styles.loadingOverlay}>
                 <View style={styles.loadingContent}>
-                  <Ionicons name="sync" size={32} color="#fff" style={{ animation: 'spin' }} />
-                  <Text style={styles.loadingText}>Uploading...</Text>
+                  <ActivityIndicator size="large" color="#fff" />
+                  <Text style={styles.overlayText}>Uploading...</Text>
                 </View>
               </View>
             )}
@@ -219,9 +273,7 @@ export default function Profile() {
             <Button
               title="Edit profile"
               variant="outline"
-              onPress={() => {
-                // TODO: navigate to edit profile screen
-              }}
+              onPress={handleEditProfile}
             />
           </View>
 
@@ -249,7 +301,6 @@ export default function Profile() {
             ))}
           </View>
 
-          {/* User's Posts Section */}
           <View style={styles.postsSection}>
             <View style={styles.postsHeader}>
               <Text style={styles.postsTitle}>Your Posts</Text>
@@ -328,9 +379,23 @@ export default function Profile() {
             )}
           </View>
 
-          <Pressable style={styles.logout} onPress={handleLogout} disabled={loggingOut}>
-            <Ionicons name={loggingOut ? "sync" : "log-out-outline"} size={18} color={colors.danger} style={loggingOut ? { animation: 'spin' } : {}} />
-            <Text style={styles.logoutText}>{loggingOut ? "Logging out..." : "Log out"}</Text>
+          <Pressable
+            style={styles.logout}
+            onPress={handleLogout}
+            disabled={loggingOut}
+          >
+            {loggingOut ? (
+              <ActivityIndicator size="small" color={colors.danger} />
+            ) : (
+              <Ionicons
+                name="log-out-outline"
+                size={18}
+                color={colors.danger}
+              />
+            )}
+            <Text style={styles.logoutText}>
+              {loggingOut ? "Logging out..." : "Log out"}
+            </Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -338,7 +403,6 @@ export default function Profile() {
   );
 }
 
-// Format time utility
 const formatTime = (dateString: string) => {
   const date = new Date(dateString);
   const now = new Date();
@@ -351,6 +415,15 @@ const formatTime = (dateString: string) => {
   if (diffMins < 60) return `${diffMins}m`;
   if (diffHours < 24) return `${diffHours}h`;
   return `${diffDays}d`;
+};
+
+const formatBirthdate = (dateString: string) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
 };
 
 const styles = StyleSheet.create({
@@ -372,36 +445,36 @@ const styles = StyleSheet.create({
     borderColor: colors.bg,
   },
   avatarContainer: {
-    position: 'relative',
+    position: "relative",
     marginBottom: 16,
   },
   avatarOverlay: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 0,
     right: 0,
     width: 32,
     height: 32,
     borderRadius: 16,
     backgroundColor: colors.purple,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 2,
     borderColor: colors.bg,
   },
   avatarActions: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 8,
     right: 8,
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
   },
   avatarAction: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "rgba(0,0,0,0.6)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   name: { color: colors.text, fontSize: 24, fontWeight: "700", marginTop: 12 },
   username: { color: colors.textMuted, fontSize: 15, marginTop: 2 },
@@ -444,8 +517,6 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   logoutText: { color: colors.danger, fontSize: 15, fontWeight: "600" },
-
-  // Posts section styles
   postsSection: {
     marginTop: 24,
   },
@@ -537,23 +608,23 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   loadingOverlay: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0,0,0,0.7)",
+    justifyContent: "center",
+    alignItems: "center",
     zIndex: 1000,
   },
   loadingContent: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: 12,
   },
-  loadingText: {
-    color: '#fff',
+  overlayText: {
+    color: "#fff",
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });
