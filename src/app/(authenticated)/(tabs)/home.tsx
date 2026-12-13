@@ -30,7 +30,7 @@ const formatTime = (dateString: string) => {
   return `${diffDays}d`;
 };
 
-function PostCard({ post, onPress }: { post: Post; onPress: () => void }) {
+function PostCard({ post, onPress, router }: { post: Post; onPress: () => void; router: any }) {
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
 
@@ -57,8 +57,8 @@ function PostCard({ post, onPress }: { post: Post; onPress: () => void }) {
         />
       </View>
 
-      <Text style={styles.text}>{post.title}</Text>
-      <Text style={styles.text}>{post.description}</Text>
+      <Text style={styles.postTitle}>{post.title}</Text>
+      <Text style={styles.postDescription}>{post.description}</Text>
 
       {post.image_url && (
         <View style={styles.imageContainer}>
@@ -83,10 +83,10 @@ function PostCard({ post, onPress }: { post: Post; onPress: () => void }) {
           />
           <Text style={[styles.actionText, liked && { color: colors.purpleLight }]}>{likeCount}</Text>
         </Pressable>
-        <View style={styles.action}>
+        <Pressable style={styles.action} onPress={() => router.push(`/post/${post.id}/comments`)}>
           <Ionicons name="chatbubble-outline" size={19} color={colors.textMuted} />
-          <Text style={styles.actionText}>0</Text>
-        </View>
+          <Text style={styles.actionText}>{post.comments_count || 0}</Text>
+        </Pressable>
         <View style={styles.action}>
           <Ionicons name="arrow-redo-outline" size={20} color={colors.textMuted} />
         </View>
@@ -152,6 +152,7 @@ export default function Home() {
           <PostCard
             post={item}
             onPress={() => router.push(`/post/${item.id}`)}
+            router={router}
           />
         )}
         refreshControl={
@@ -223,6 +224,8 @@ const styles = StyleSheet.create({
   name: { color: colors.text, fontSize: 15, fontWeight: "700" },
   meta: { color: colors.textMuted, fontSize: 13, marginTop: 1 },
   text: { color: colors.text, fontSize: 15, lineHeight: 22, marginTop: 12 },
+  postTitle: { color: colors.text, fontSize: 18, fontWeight: "700", marginBottom: 6 },
+  postDescription: { color: colors.text, fontSize: 15, lineHeight: 22, marginTop: 12 },
   imageContainer: {
     width: "100%",
     height: 220,

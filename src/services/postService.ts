@@ -17,6 +17,7 @@ export interface Post {
   image_path: string | null;
   image_url: string | null;
   user_id: number;
+  comments_count: number;
   user: User;
   created_at: string;
   updated_at: string;
@@ -53,6 +54,19 @@ export interface ProfilePictureData {
 export interface ProfilePictureResponse {
   message: string;
   profile_picture_url: string | null;
+}
+
+export interface Comment {
+  id: number;
+  content: string;
+  user_id: number;
+  user: User;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CommentData {
+  content: string;
 }
 
 const postService = {
@@ -141,6 +155,37 @@ const postService = {
   async removeProfilePicture(): Promise<{ message: string }> {
     const response = await api.delete('/profile-picture');
     return response.data;
+  },
+
+  // Get comments for a post
+  async getComments(postId: number): Promise<Comment[]> {
+    try {
+      console.log(`Loading comments for post ${postId}`);
+      const response = await api.get(`/posts/${postId}/comments`);
+      console.log("Comments loaded successfully:", response.data.length);
+      return response.data;
+    } catch (error: any) {
+      console.error("Error loading comments:", error.message);
+      throw error;
+    }
+  },
+
+  // Add a comment to a post
+  async addComment(postId: number, content: string): Promise<Comment> {
+    try {
+      console.log(`Adding comment to post ${postId}:`, content);
+      const response = await api.post(`/posts/${postId}/comments`, { content });
+      console.log("Comment added successfully:", response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error("Error adding comment:", error.message);
+      throw error;
+    }
+  },
+
+  // Delete a comment
+  async deleteComment(commentId: number): Promise<void> {
+    await api.delete(`/comments/${commentId}`);
   },
 };
 

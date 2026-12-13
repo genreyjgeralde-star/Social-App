@@ -16,7 +16,7 @@ class PostController extends Controller
      */
     public function index()
     {
-        $posts = Post::with('user:id,name,email,profile_picture_path')
+        $posts = Post::with(['user:id,name,email,profile_picture_path', 'comments'])
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function ($post) {
@@ -27,6 +27,7 @@ class PostController extends Controller
                     'image_path' => $post->image_path,
                     'image_url' => $post->image_url,
                     'user_id' => $post->user_id,
+                    'comments_count' => $post->comments->count(),
                     'user' => [
                         'id' => $post->user->id,
                         'name' => $post->user->name,
@@ -99,7 +100,7 @@ class PostController extends Controller
      */
     public function show(Post $post)
     {
-        $post->load('user:id,name,email');
+        $post->load('user:id,name,email,profile_picture_path');
 
         return response()->json([
             'id' => $post->id,
@@ -108,10 +109,12 @@ class PostController extends Controller
             'image_path' => $post->image_path,
             'image_url' => $post->image_url,
             'user_id' => $post->user_id,
+            'comments_count' => $post->comments->count(),
             'user' => [
                 'id' => $post->user->id,
                 'name' => $post->user->name,
                 'email' => $post->user->email,
+                'profile_picture_url' => $post->user->profile_picture_url,
             ],
             'created_at' => $post->created_at,
             'updated_at' => $post->updated_at,

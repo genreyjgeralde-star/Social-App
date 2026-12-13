@@ -34,6 +34,7 @@ const api = axios.create({
     'Accept': 'application/json',
   },
   withCredentials: false, // Disable for mobile compatibility
+  timeout: 15000, // 15 second timeout
 });
 
 // Request interceptor to add auth token

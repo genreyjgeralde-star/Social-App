@@ -131,6 +131,10 @@ export default function PostDetails() {
               <Text style={styles.deleteButtonText}>Delete Post</Text>
             </Pressable>
           )}
+          <Pressable style={styles.commentButton} onPress={() => router.push(`/post/${postId}/comments`)}>
+            <Ionicons name="chatbubble-outline" size={18} color={colors.purpleLight} />
+            <Text style={styles.commentButtonText}>{post.comments_count || 0}</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -206,4 +210,16 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   deleteButtonText: { color: colors.danger, fontSize: 15, fontWeight: "600" },
+  commentButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: colors.purpleLight,
+    borderRadius: 8,
+  },
+  commentButtonText: { color: colors.purpleLight, fontSize: 15, fontWeight: "600" },
 });

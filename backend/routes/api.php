@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProfilePictureController;
 
 // Public auth routes (no auth required)
@@ -28,4 +29,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Profile picture routes
     Route::post('/profile-picture', [ProfilePictureController::class, 'update']);
     Route::delete('/profile-picture', [ProfilePictureController::class, 'destroy']);
+
+    // Comment routes
+    Route::get('/posts/{post}/comments', [CommentController::class, 'index']);
+    Route::post('/posts/{post}/comments', [CommentController::class, 'store']);
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
 });
