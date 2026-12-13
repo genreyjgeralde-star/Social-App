@@ -11,11 +11,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import Field from "../../components/Field";
 import Button from "../../components/Button";
 import { colors } from "../../theme/colors";
 import { useAuth } from "../../context/AuthContext";
+import DodoLogo from "../../components/DodoLogo";
 
 export default function Login() {
   const router = useRouter();
@@ -57,9 +57,10 @@ export default function Login() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.logo}>
-            <Ionicons name="chatbubbles" size={28} color="#fff" />
+            <DodoLogo size={56} animate={true} />
+            <Text style={styles.logoText}>dobo</Text>
           </View>
-          <Text style={styles.title}>Welcome back</Text>
+          {/* <Text style={styles.title}>Welcome back</Text> */}
           <Text style={styles.subtitle}>
             Log in to see what your team is sharing.
           </Text>
@@ -106,14 +107,14 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { flexGrow: 1, justifyContent: "center", padding: 24 },
   logo: {
-    width: 56,
-    height: 56,
-    borderRadius: 14,
-    backgroundColor: colors.purple,
     alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "center",
-    marginBottom: 20,
+    marginBottom: 10,
+  },
+  logoText: {
+    color: colors.text,
+    fontSize: 24,
+    fontWeight: "700",
+    marginTop: 8,
   },
   title: {
     color: colors.text,

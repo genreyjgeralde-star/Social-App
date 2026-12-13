@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import DodoLogo from "../components/DodoLogo";
 import Field from "../components/Field";
 import Button from "../components/Button";
 import { colors } from "../theme/colors";
@@ -71,7 +72,7 @@ export default function EditProfile() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.header}>
-            <Text style={styles.headerTitle}>Edit Profile</Text>
+            <DodoLogo size={36} animate={true} />
           </View>
 
           <View style={styles.card}>

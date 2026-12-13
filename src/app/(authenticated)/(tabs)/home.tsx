@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
 import { colors } from "../../../theme/colors";
 import postService, { Post } from "../../../services/postService";
+import DodoLogo from "../../../components/DodoLogo";
 
 // Format time utility - moved outside component for PostCard access
 const formatTime = (dateString: string) => {
@@ -143,7 +144,10 @@ export default function Home() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Home</Text>
+        <View style={styles.logoContainer}>
+          <DodoLogo size={40} animate={true} />
+          <Text style={styles.logoText}>dobo</Text>
+        </View>
       </View>
       <FlatList
         data={posts}
@@ -197,8 +201,20 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     backgroundColor: colors.surface,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
-  headerTitle: { color: colors.text, fontSize: 20, fontWeight: "700" },
+  logoContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  logoText: {
+    color: colors.text,
+    fontSize: 24,
+    fontWeight: "700",
+  },
   post: {
     padding: 16,
     borderBottomWidth: 1,
