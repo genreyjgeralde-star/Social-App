@@ -9,13 +9,14 @@ use Illuminate\Support\Facades\Validator;
 class ProfileController extends Controller
 {
     /**
-     * Update user's profile information (hometown, birthdate)
+     * Update user's profile information (hometown, birthdate, bio)
      */
     public function update(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'hometown' => 'nullable|string|max:255',
             'birthdate' => 'nullable|date',
+            'bio' => 'nullable|string|max:500',
         ]);
 
         if ($validator->fails()) {
@@ -29,6 +30,7 @@ class ProfileController extends Controller
         $user->update([
             'hometown' => $request->hometown,
             'birthdate' => $request->birthdate,
+            'bio' => $request->bio,
         ]);
 
         return response()->json([
@@ -40,6 +42,7 @@ class ProfileController extends Controller
                 'profile_picture_url' => $user->profile_picture_url,
                 'hometown' => $user->hometown,
                 'birthdate' => $user->birthdate ? optional($user->birthdate)->format('Y-m-d') : null,
+                'bio' => $user->bio,
             ],
         ]);
     }

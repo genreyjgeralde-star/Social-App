@@ -23,6 +23,7 @@ export default function EditProfile() {
   const { user } = useAuth();
   const [hometown, setHometown] = useState("");
   const [birthdate, setBirthdate] = useState("");
+  const [bio, setBio] = useState("");
   const [loading, setLoading] = useState(false);
 
   // Initialize user data on mount
@@ -30,21 +31,18 @@ export default function EditProfile() {
     if (user) {
       setHometown(user.hometown || "");
       setBirthdate(user.birthdate || "");
+      setBio(user.bio || "");
     }
   }, [user]);
 
   const handleSubmit = async () => {
-    if (!hometown.trim() || !birthdate.trim()) {
-      Alert.alert("Error", "Please fill in all fields.");
-      return;
-    }
-
     try {
       setLoading(true);
       // Call the actual API endpoint to update profile
       const response = await postService.updateProfile({
         hometown: hometown.trim(),
         birthdate: birthdate.trim(),
+        bio: bio.trim(),
       });
 
       // Update local user data
@@ -86,13 +84,25 @@ export default function EditProfile() {
                 onChangeText={setHometown}
                 autoComplete="hometown"
               />
-              <Field
-                label="Birthdate"
-                icon="calendar-outline"
+              <Text style={styles.fieldLabel}>Birthdate</Text>
+              <TextInput
+                style={styles.fieldInput}
                 placeholder="YYYY-MM-DD"
+                placeholderTextColor={colors.textMuted}
                 value={birthdate}
                 onChangeText={setBirthdate}
                 autoComplete="date"
+              />
+              <Text style={styles.fieldLabel}>Bio</Text>
+              <TextInput
+                style={[styles.fieldInput, styles.bioInput]}
+                placeholder="Tell us about yourself"
+                placeholderTextColor={colors.textMuted}
+                value={bio}
+                onChangeText={setBio}
+                multiline
+                numberOfLines={4}
+                maxLength={500}
               />
             </View>
 
@@ -149,6 +159,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     color: colors.text,
+  },
+  bioInput: {
+    minHeight: 100,
+    textAlignVertical: "top",
   },
   footer: {
     paddingHorizontal: 16,

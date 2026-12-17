@@ -152,7 +152,7 @@ export default function ViewProfile() {
   const details = [
     { icon: "mail-outline" as keyof typeof Ionicons.glyphMap, label: profile.email || "" },
     { icon: "location-outline" as keyof typeof Ionicons.glyphMap, label: profile.hometown || "Not set" },
-    { icon: "cake-outline" as keyof typeof Ionicons.glyphMap, label: formatBirthdate(profile.birthdate) },
+    { icon: "calendar-outline" as keyof typeof Ionicons.glyphMap, label: formatBirthdate(profile.birthdate) },
   ];
 
   return (
@@ -183,7 +183,7 @@ export default function ViewProfile() {
 
           <Text style={styles.name}>{profile.name || "User"}</Text>
           <Text style={styles.username}>@{profile.email?.split("@")[0] || "username"}</Text>
-          <Text style={styles.bio}>{profile.bio || "No bio yet."}</Text>
+          {profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
 
           {/* Follow button - only show when viewing another user's profile */}
           {currentUser && currentUser.id !== userId && (

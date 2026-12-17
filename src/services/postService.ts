@@ -93,6 +93,7 @@ export interface FollowStatusResponse {
 export interface ProfileUpdateData {
   hometown?: string;
   birthdate?: string;
+  bio?: string;
 }
 
 export interface ProfileUpdateResponse {
@@ -103,6 +104,7 @@ export interface ProfileUpdateResponse {
 export interface ProfileUpdateData {
   hometown?: string;
   birthdate?: string;
+  bio?: string;
 }
 
 export interface ProfileUpdateResponse {
@@ -262,6 +264,18 @@ async toggleFollow(userId: number): Promise<FollowResponse> {
 // Get follow status
 async getFollowStatus(userId: number): Promise<FollowStatusResponse> {
   const response = await api.get(`/users/${userId}/follow/status`);
+  return response.data;
+},
+
+// Send password reset link
+async sendPasswordResetLink(email: string): Promise<{ message: string; reset_token?: string }> {
+  const response = await api.post('/password/reset-link', { email });
+  return response.data;
+},
+
+// Reset password with token
+async resetPassword(data: { token: string; email: string; password: string; password_confirmation: string }): Promise<{ message: string }> {
+  const response = await api.post('/password/reset', data);
   return response.data;
 },
 };

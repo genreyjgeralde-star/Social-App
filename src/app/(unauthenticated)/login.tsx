@@ -97,6 +97,11 @@ export default function Login() {
               Create an account
             </Link>
           </View>
+          <View style={styles.forgotPassword}>
+            <Link href="/forgot-password" style={styles.link}>
+              Forgot Password?
+            </Link>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -148,4 +153,12 @@ const styles = StyleSheet.create({
   },
   footerText: { color: colors.textMuted, fontSize: 14 },
   link: { color: colors.purpleLight, fontSize: 14, fontWeight: "700" },
+  forgotPassword: {
+    marginTop: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.purpleBorder,
+    borderRadius: 12,
+    backgroundColor: colors.purpleSoft,
+  },
 });

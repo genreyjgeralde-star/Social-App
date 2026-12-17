@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProfilePictureController;
@@ -13,6 +14,10 @@ use App\Http\Controllers\FollowController;
 // Public auth routes (no auth required)
 Route::post('/register', [RegisterController::class, 'register']);
 Route::post('/login', [LoginController::class, 'login']);
+
+// Password reset routes
+Route::post('/password/reset-link', [PasswordResetController::class, 'sendResetLink']);
+Route::post('/password/reset', [PasswordResetController::class, 'reset']);
 
 // Protected routes (require Sanctum auth)
 Route::middleware('auth:sanctum')->group(function () {

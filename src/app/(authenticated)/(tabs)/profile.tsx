@@ -73,7 +73,7 @@ export default function Profile() {
     { icon: "mail-outline", label: user?.email || "" },
     { icon: "location-outline", label: user?.hometown || "Not set" },
     {
-      icon: "cake-outline",
+      icon: "calendar-outline",
       label: user?.birthdate ? formatBirthdate(user.birthdate) : "Not set",
     },
   ];
@@ -266,7 +266,7 @@ export default function Profile() {
           </View>
 
           <Text style={styles.name}>{user?.name || "User"}</Text>
-          <Text style={styles.username}>@{user?.username || "username"}</Text>
+          <Text style={styles.username}>@{user?.email?.split("@")[0] || "username"}</Text>
           <Text style={styles.bio}>{user?.bio || "No bio yet."}</Text>
 
           <View style={{ marginTop: 16 }}>
