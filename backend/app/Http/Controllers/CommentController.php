@@ -15,7 +15,7 @@ class CommentController extends Controller
      */
     public function index(Request $request, Post $post)
     {
-        $comments = Comment::with('user:id,name,profile_picture_path')
+        $comments = Comment::with('user:id,name,email,profile_picture_path')
             ->where('post_id', $post->id)
             ->orderBy('created_at', 'asc')
             ->get()
@@ -27,7 +27,10 @@ class CommentController extends Controller
                     'user' => [
                         'id' => $comment->user->id,
                         'name' => $comment->user->name,
+                        'email' => $comment->user->email,
                         'profile_picture_url' => $comment->user->profile_picture_url,
+                        'followers_count' => $comment->user->followers_count,
+                        'following_count' => $comment->user->following_count,
                     ],
                     'created_at' => $comment->created_at,
                     'updated_at' => $comment->updated_at,
@@ -69,6 +72,8 @@ class CommentController extends Controller
                 'id' => $comment->user->id,
                 'name' => $comment->user->name,
                 'profile_picture_url' => $comment->user->profile_picture_url,
+                'followers_count' => $comment->user->followers_count,
+                'following_count' => $comment->user->following_count,
             ],
             'created_at' => $comment->created_at,
             'updated_at' => $comment->updated_at,

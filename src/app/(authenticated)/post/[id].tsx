@@ -17,6 +17,10 @@ export default function PostDetails() {
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
 
+  const handleProfilePress = (userId: number) => {
+    router.push(`/profile/${userId}`);
+  };
+
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
@@ -107,13 +111,29 @@ export default function PostDetails() {
 
         <View style={styles.card}>
           <View style={styles.authorRow}>
-            <View style={styles.avatar} />
-            <View style={{ flex: 1 }}>
+            <Pressable
+              style={styles.avatarContainer}
+              onPress={() => handleProfilePress(post.user.id)}
+              hitSlop={10}
+            >
+              {post.user.profile_picture_url ? (
+                <Image
+                  source={{ uri: post.user.profile_picture_url }}
+                  style={styles.avatar}
+                />
+              ) : (
+                <View style={styles.avatar} />
+              )}
+            </Pressable>
+            <Pressable
+              style={{ flex: 1 }}
+              onPress={() => handleProfilePress(post.user.id)}
+            >
               <Text style={styles.authorName}>{post.user.name}</Text>
               <Text style={styles.authorMeta}>
                 @{post.user.email.split('@')[0]} · {formatTime(post.created_at)}
               </Text>
-            </View>
+            </Pressable>
           </View>
 
           <Text style={styles.postTitle}>{post.title}</Text>
@@ -172,6 +192,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     marginBottom: 16,
+  },
+  avatarContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    overflow: 'hidden',
   },
   avatar: {
     width: 44,

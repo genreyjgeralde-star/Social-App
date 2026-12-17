@@ -8,6 +8,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProfilePictureController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\LikeController;
+use App\Http\Controllers\FollowController;
 
 // Public auth routes (no auth required)
 Route::post('/register', [RegisterController::class, 'register']);
@@ -46,4 +47,12 @@ Route::middleware('auth:sanctum')->group(function () {
 // Like routes
 Route::post('/posts/{post}/like', [LikeController::class, 'toggle']);
 Route::get('/posts/{post}/like', [LikeController::class, 'status']);
+
+// Follow routes
+Route::post('/users/{user}/follow', [FollowController::class, 'follow']);
+Route::delete('/users/{user}/follow', [FollowController::class, 'unfollow']);
+Route::post('/users/{user}/follow/toggle', [FollowController::class, 'toggle']);
+Route::get('/users/{user}/follow/status', [FollowController::class, 'status']);
+Route::get('/users/{user}/followers', [FollowController::class, 'followers']);
+Route::get('/users/{user}/following', [FollowController::class, 'following']);
 });

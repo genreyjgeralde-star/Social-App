@@ -16,7 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "../../../../context/AuthContext";
-import postService from "../../../../services/postService";
+import postService, { Post, Comment } from "../../../../services/postService";
 
 const formatTime = (dateString: string) => {
   if (!dateString) return "";
@@ -32,18 +32,6 @@ const formatTime = (dateString: string) => {
   if (diffHours < 24) return `${diffHours}h`;
   return `${diffDays}d`;
 };
-
-interface PostData {
-  id: number;
-  title: string;
-  description: string;
-  image_url: string | null;
-  user_id: number;
-  comments_count: number;
-  likes_count: number;
-  liked: boolean;
-  user: { name: string; email: string; profile_picture_url: string | null };
-}
 
 interface CommentInputProps {
   newComment: string;
@@ -90,18 +78,12 @@ export default function CommentsScreen() {
   const postId = parseInt(params.id as string, 10);
   const { user } = useAuth();
 
-  const [post, setPost] = useState<{
-    id: number;
-    title: string;
-    description: string;
-    image_url: string | null;
-    user_id: number;
-    comments_count: number;
-    likes_count: number;
-    liked: boolean;
-    user: { name: string; email: string; profile_picture_url: string | null };
-  } | null>(null);
-  const [comments, setComments] = useState<any[]>([]);
+  const handleProfilePress = (userId: number) => {
+    router.push(`/profile/${userId}`);
+  };
+
+  const [post, setPost] = useState<Post | null>(null);
+  const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(true);
   const [newComment, setNewComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -217,24 +199,33 @@ export default function CommentsScreen() {
     }
   }, [postId]);
 
-  const renderPost = (currentPost: any) => (
+  const renderPost = (currentPost: Post) => (
     <View style={styles.postCard}>
       <View style={styles.postHeader}>
-        {currentPost.user?.profile_picture_url ? (
-          <Image
-            source={{ uri: currentPost.user.profile_picture_url }}
-            style={styles.postAvatar}
-          />
-        ) : (
-          <View style={styles.postAvatar} />
-        )}
-        <View style={{ flex: 1 }}>
+        <Pressable
+          style={styles.postAvatarContainer}
+          onPress={() => handleProfilePress(currentPost.user_id)}
+          hitSlop={10}
+        >
+          {currentPost.user?.profile_picture_url ? (
+            <Image
+              source={{ uri: currentPost.user.profile_picture_url }}
+              style={styles.postAvatar}
+            />
+          ) : (
+            <View style={styles.postAvatar} />
+          )}
+        </Pressable>
+        <Pressable
+          style={{ flex: 1 }}
+          onPress={() => handleProfilePress(currentPost.user_id)}
+        >
           <Text style={styles.postAuthorName}>{currentPost.user.name}</Text>
           <Text style={styles.postMeta}>
             @{currentPost.user.email?.split("@")[0] || "user"} ·{" "}
             {formatTime(currentPost.created_at)}
           </Text>
-        </View>
+        </Pressable>
       </View>
 
       <Text style={styles.postTitle}>{currentPost.title}</Text>
@@ -253,24 +244,33 @@ export default function CommentsScreen() {
   );
 
   const renderComment = useCallback(
-    (comment: any) => (
+    (comment: Comment) => (
       <View style={styles.comment}>
         <View style={styles.commentHeader}>
-          {comment.user?.profile_picture_url ? (
-            <Image
-              source={{ uri: comment.user.profile_picture_url }}
-              style={styles.commentAvatar}
-            />
-          ) : (
-            <View style={styles.commentAvatar} />
-          )}
-          <View style={{ flex: 1 }}>
+          <Pressable
+            style={styles.commentAvatarContainer}
+            onPress={() => handleProfilePress(comment.user_id)}
+            hitSlop={10}
+          >
+            {comment.user?.profile_picture_url ? (
+              <Image
+                source={{ uri: comment.user.profile_picture_url }}
+                style={styles.commentAvatar}
+              />
+            ) : (
+              <View style={styles.commentAvatar} />
+            )}
+          </Pressable>
+          <Pressable
+            style={{ flex: 1 }}
+            onPress={() => handleProfilePress(comment.user_id)}
+          >
             <Text style={styles.commentAuthorName}>{comment.user.name}</Text>
             <Text style={styles.commentMeta}>
               @{comment.user.email?.split("@")[0] || "user"} ·{" "}
               {formatTime(comment.created_at)}
             </Text>
-          </View>
+          </Pressable>
           {comment.user_id === user?.id && (
             <Pressable
               style={styles.deleteButton}
@@ -390,6 +390,12 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 12,
   },
+  postAvatarContainer: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    overflow: "hidden",
+  },
   postAvatar: {
     width: 36,
     height: 36,
@@ -456,6 +462,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     marginBottom: 6,
+  },
+  commentAvatarContainer: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    overflow: "hidden",
   },
   commentAvatar: {
     width: 32,

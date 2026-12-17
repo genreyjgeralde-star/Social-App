@@ -13,6 +13,7 @@ export default function AuthenticatedLayout() {
       <Stack.Screen name="create-post" />
       <Stack.Screen name="post/[id]" />
       <Stack.Screen name="edit-post/[id]" />
+      <Stack.Screen name="profile/[id]" />
     </Stack>
   );
 }

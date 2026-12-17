@@ -8,6 +8,8 @@ export interface User {
   email: string;
   profile_picture_path?: string | null;
   profile_picture_url?: string | null;
+  followers_count?: number;
+  following_count?: number;
 }
 
 export interface Post {
@@ -74,6 +76,18 @@ export interface CommentData {
 export interface LikeResponse {
   liked: boolean;
   likes_count: number;
+}
+
+export interface FollowResponse {
+  message: string;
+  following: boolean;
+  followers_count: number;
+}
+
+export interface FollowStatusResponse {
+  following: boolean;
+  followers_count: number;
+  following_count: number;
 }
 
 export interface ProfileUpdateData {
@@ -225,7 +239,31 @@ const postService = {
  async toggleLike(postId: number): Promise<{ liked: boolean; likes_count: number }> {
   const response = await api.post(`/posts/${postId}/like`);
   return response.data;
-}
+},
+
+// Follow a user
+async followUser(userId: number): Promise<FollowResponse> {
+  const response = await api.post(`/users/${userId}/follow`);
+  return response.data;
+},
+
+// Unfollow a user
+async unfollowUser(userId: number): Promise<FollowResponse> {
+  const response = await api.delete(`/users/${userId}/follow`);
+  return response.data;
+},
+
+// Toggle follow status
+async toggleFollow(userId: number): Promise<FollowResponse> {
+  const response = await api.post(`/users/${userId}/follow/toggle`);
+  return response.data;
+},
+
+// Get follow status
+async getFollowStatus(userId: number): Promise<FollowStatusResponse> {
+  const response = await api.get(`/users/${userId}/follow/status`);
+  return response.data;
+},
 };
 
 export default postService;

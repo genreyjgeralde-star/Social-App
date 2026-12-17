@@ -42,6 +42,9 @@ function PostCard({
   onLikeChange: (postId: number, liked: boolean, likesCount: number) => void;
   router: any;
 }) {
+  const handleProfilePress = (userId: number) => {
+    router.push(`/profile/${userId}`);
+  };
   const [liked, setLiked] = useState(Boolean(post.liked));
   const [likeCount, setLikeCount] = useState(post.likes_count ?? 0);
   const [toggling, setToggling] = useState(false);
@@ -90,7 +93,11 @@ function PostCard({
   return (
     <Pressable onPress={onPress} style={styles.post}>
       <View style={styles.row}>
-        <View style={styles.avatarContainer}>
+        <Pressable
+          style={styles.avatarContainer}
+          onPress={() => handleProfilePress(post.user.id)}
+          hitSlop={10}
+        >
           {post.user.profile_picture_url ? (
             <Image
               source={{ uri: post.user.profile_picture_url }}
@@ -99,13 +106,16 @@ function PostCard({
           ) : (
             <View style={styles.avatar} />
           )}
-        </View>
-        <View style={{ flex: 1 }}>
+        </Pressable>
+        <Pressable
+          style={{ flex: 1 }}
+          onPress={() => handleProfilePress(post.user.id)}
+        >
           <Text style={styles.name}>{post.user.name}</Text>
           <Text style={styles.meta}>
             @{post.user.email.split("@")[0]} · {formatTime(post.created_at)}
           </Text>
-        </View>
+        </Pressable>
         <Ionicons
           name="ellipsis-horizontal"
           size={18}

@@ -80,8 +80,8 @@ export default function Profile() {
 
   const stats = [
     { label: "Posts", value: userPosts.length },
-    { label: "Followers", value: user?.followers || 0 },
-    { label: "Following", value: user?.following || 0 },
+    { label: "Followers", value: user?.followers_count || 0 },
+    { label: "Following", value: user?.following_count || 0 },
   ];
 
   const handleLogout = async () => {
