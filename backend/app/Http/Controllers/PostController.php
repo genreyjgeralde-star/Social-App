@@ -14,9 +14,19 @@ class PostController extends Controller
     /**
      * Get all posts for the feed (newest first, with author info)
      */
-    public function index()
+    public function index(Request $request)
     {
-        $posts = Post::with(['user:id,name,email,profile_picture_path', 'comments'])
+        $userId = $request->user()?->id;
+
+        $posts = Post::with(['user:id,name,email,profile_picture_path'])
+            ->withCount(['comments', 'likes'])
+            ->when($userId, function ($query) use ($userId) {
+                $query->withExists([
+                    'likes as liked' => function ($q) use ($userId) {
+                        $q->where('user_id', $userId);
+                    },
+                ]);
+            })
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function ($post) {
@@ -27,7 +37,9 @@ class PostController extends Controller
                     'image_path' => $post->image_path,
                     'image_url' => $post->image_url,
                     'user_id' => $post->user_id,
-                    'comments_count' => $post->comments->count(),
+                    'comments_count' => (int) ($post->comments_count ?? 0),
+                    'likes_count' => (int) ($post->likes_count ?? 0),
+                    'liked' => (bool) ($post->liked ?? false),
                     'user' => [
                         'id' => $post->user->id,
                         'name' => $post->user->name,
@@ -76,30 +88,6 @@ class PostController extends Controller
             'user_id' => $user->id,
         ]);
 
-        $post->load('user:id,name,email');
-
-        return response()->json([
-            'id' => $post->id,
-            'title' => $post->title,
-            'description' => $post->description,
-            'image_path' => $post->image_path,
-            'image_url' => $post->image_url,
-            'user_id' => $post->user_id,
-            'user' => [
-                'id' => $post->user->id,
-                'name' => $post->user->name,
-                'email' => $post->user->email,
-            ],
-            'created_at' => $post->created_at,
-            'updated_at' => $post->updated_at,
-        ], 201);
-    }
-
-    /**
-     * Get a single post by ID
-     */
-    public function show(Post $post)
-    {
         $post->load('user:id,name,email,profile_picture_path');
 
         return response()->json([
@@ -109,7 +97,43 @@ class PostController extends Controller
             'image_path' => $post->image_path,
             'image_url' => $post->image_url,
             'user_id' => $post->user_id,
-            'comments_count' => $post->comments->count(),
+            'comments_count' => 0,
+            'likes_count' => 0,
+            'liked' => false,
+            'user' => [
+                'id' => $post->user->id,
+                'name' => $post->user->name,
+                'email' => $post->user->email,
+                'profile_picture_url' => $post->user->profile_picture_url,
+            ],
+            'created_at' => $post->created_at,
+            'updated_at' => $post->updated_at,
+        ], 201);
+    }
+
+    /**
+     * Get a single post by ID
+     */
+    public function show(Request $request, Post $post)
+    {
+        $userId = $request->user()?->id;
+        $post->load('user:id,name,email,profile_picture_path');
+        $post->loadCount(['comments', 'likes']);
+
+        $liked = $userId
+            ? $post->likes()->where('user_id', $userId)->exists()
+            : false;
+
+        return response()->json([
+            'id' => $post->id,
+            'title' => $post->title,
+            'description' => $post->description,
+            'image_path' => $post->image_path,
+            'image_url' => $post->image_url,
+            'user_id' => $post->user_id,
+            'comments_count' => (int) ($post->comments_count ?? 0),
+            'likes_count' => (int) ($post->likes_count ?? 0),
+            'liked' => $liked,
             'user' => [
                 'id' => $post->user->id,
                 'name' => $post->user->name,
@@ -165,7 +189,13 @@ class PostController extends Controller
             'image_path' => $imagePath,
         ]);
 
-        $post->load('user:id,name,email');
+        $post->load('user:id,name,email,profile_picture_path');
+        $post->loadCount(['comments', 'likes']);
+
+        $userId = $request->user()?->id;
+        $liked = $userId
+            ? $post->likes()->where('user_id', $userId)->exists()
+            : false;
 
         return response()->json([
             'id' => $post->id,
@@ -174,10 +204,14 @@ class PostController extends Controller
             'image_path' => $post->image_path,
             'image_url' => $post->image_url,
             'user_id' => $post->user_id,
+            'comments_count' => (int) ($post->comments_count ?? 0),
+            'likes_count' => (int) ($post->likes_count ?? 0),
+            'liked' => $liked,
             'user' => [
                 'id' => $post->user->id,
                 'name' => $post->user->name,
                 'email' => $post->user->email,
+                'profile_picture_url' => $post->user->profile_picture_url,
             ],
             'created_at' => $post->created_at,
             'updated_at' => $post->updated_at,

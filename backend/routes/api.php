@@ -7,6 +7,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProfilePictureController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\LikeController;
 
 // Public auth routes (no auth required)
 Route::post('/register', [RegisterController::class, 'register']);
@@ -41,4 +42,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/posts/{post}/comments', [CommentController::class, 'index']);
     Route::post('/posts/{post}/comments', [CommentController::class, 'store']);
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
+
+// Like routes
+Route::post('/posts/{post}/like', [LikeController::class, 'toggle']);
+Route::get('/posts/{post}/like', [LikeController::class, 'status']);
 });

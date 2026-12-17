@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   FlatList,
   Image,
@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { colors } from "../../../theme/colors";
 import postService, { Post } from "../../../services/postService";
 import DodoLogo from "../../../components/DodoLogo";
@@ -31,16 +31,71 @@ const formatTime = (dateString: string) => {
   return `${diffDays}d`;
 };
 
-function PostCard({ post, onPress, router }: { post: Post; onPress: () => void; router: any }) {
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(0);
+function PostCard({
+  post,
+  onPress,
+  onLikeChange,
+  router,
+}: {
+  post: Post;
+  onPress: () => void;
+  onLikeChange: (postId: number, liked: boolean, likesCount: number) => void;
+  router: any;
+}) {
+  const [liked, setLiked] = useState(Boolean(post.liked));
+  const [likeCount, setLikeCount] = useState(post.likes_count ?? 0);
+  const [toggling, setToggling] = useState(false);
+
+  useEffect(() => {
+    setLiked(Boolean(post.liked));
+    setLikeCount(post.likes_count ?? 0);
+  }, [post.id, post.liked, post.likes_count]);
+
+  const handleToggleLike = async () => {
+    if (toggling) return;
+
+    const prevLiked = liked;
+    const prevCount = likeCount;
+    const optimisticLiked = !prevLiked;
+    const optimisticCount = prevLiked
+      ? Math.max(0, prevCount - 1)
+      : prevCount + 1;
+
+    // Optimistic update
+    setLiked(optimisticLiked);
+    setLikeCount(optimisticCount);
+    setToggling(true);
+
+    try {
+      const res = await postService.toggleLike(post.id);
+      const nextLiked = Boolean(res.liked);
+      const nextCount = res.likes_count ?? optimisticCount;
+      setLiked(nextLiked);
+      setLikeCount(nextCount);
+      onLikeChange(post.id, nextLiked, nextCount);
+    } catch (error: any) {
+      console.log("Error toggling like:", error);
+      // Revert on failure
+      setLiked(prevLiked);
+      setLikeCount(prevCount);
+      Alert.alert(
+        "Error",
+        error?.response?.data?.message || "Failed to toggle like",
+      );
+    } finally {
+      setToggling(false);
+    }
+  };
 
   return (
     <Pressable onPress={onPress} style={styles.post}>
       <View style={styles.row}>
         <View style={styles.avatarContainer}>
           {post.user.profile_picture_url ? (
-            <Image source={{ uri: post.user.profile_picture_url }} style={styles.avatar} />
+            <Image
+              source={{ uri: post.user.profile_picture_url }}
+              style={styles.avatar}
+            />
           ) : (
             <View style={styles.avatar} />
           )}
@@ -74,7 +129,8 @@ function PostCard({ post, onPress, router }: { post: Post; onPress: () => void; 
       <View style={styles.actions}>
         <Pressable
           style={styles.action}
-          onPress={() => setLiked((l) => !l)}
+          onPress={handleToggleLike}
+          disabled={toggling}
           hitSlop={8}
         >
           <Ionicons
@@ -82,14 +138,29 @@ function PostCard({ post, onPress, router }: { post: Post; onPress: () => void; 
             size={20}
             color={liked ? colors.purpleLight : colors.textMuted}
           />
-          <Text style={[styles.actionText, liked && { color: colors.purpleLight }]}>{likeCount}</Text>
+          <Text
+            style={[styles.actionText, liked && { color: colors.purpleLight }]}
+          >
+            {likeCount}
+          </Text>
         </Pressable>
-        <Pressable style={styles.action} onPress={() => router.push(`/post/${post.id}/comments`)}>
-          <Ionicons name="chatbubble-outline" size={19} color={colors.textMuted} />
+        <Pressable
+          style={styles.action}
+          onPress={() => router.push(`/post/${post.id}/comments`)}
+        >
+          <Ionicons
+            name="chatbubble-outline"
+            size={19}
+            color={colors.textMuted}
+          />
           <Text style={styles.actionText}>{post.comments_count || 0}</Text>
         </Pressable>
         <View style={styles.action}>
-          <Ionicons name="arrow-redo-outline" size={20} color={colors.textMuted} />
+          <Ionicons
+            name="arrow-redo-outline"
+            size={20}
+            color={colors.textMuted}
+          />
         </View>
       </View>
     </Pressable>
@@ -98,11 +169,11 @@ function PostCard({ post, onPress, router }: { post: Post; onPress: () => void; 
 
 export default function Home() {
   const router = useRouter();
-  const [posts, setPosts] = useState<any[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const loadPosts = async () => {
+  const loadPosts = useCallback(async () => {
     try {
       const data = await postService.getPosts();
       setPosts(data);
@@ -116,7 +187,18 @@ export default function Home() {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, []);
+
+  const handleLikeChange = useCallback(
+    (postId: number, liked: boolean, likesCount: number) => {
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId ? { ...p, liked, likes_count: likesCount } : p,
+        ),
+      );
+    },
+    [],
+  );
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -125,7 +207,7 @@ export default function Home() {
 
   useEffect(() => {
     loadPosts();
-  }, []);
+  }, [loadPosts]);
 
   const handleCreatePost = () => {
     router.push("/create-post");
@@ -156,6 +238,7 @@ export default function Home() {
           <PostCard
             post={item}
             onPress={() => router.push(`/post/${item.id}`)}
+            onLikeChange={handleLikeChange}
             router={router}
           />
         )}
@@ -182,7 +265,6 @@ export default function Home() {
             </Pressable>
           </View>
         }
-        contentContainerStyle={{ paddingBottom: 100 }}
       />
       <Pressable style={styles.fab} onPress={handleCreatePost}>
         <Ionicons name="add" size={28} color="#fff" />
@@ -235,13 +317,23 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   name: { color: colors.text, fontSize: 15, fontWeight: "700" },
   meta: { color: colors.textMuted, fontSize: 13, marginTop: 1 },
   text: { color: colors.text, fontSize: 15, lineHeight: 22, marginTop: 12 },
-  postTitle: { color: colors.text, fontSize: 18, fontWeight: "700", marginBottom: 6 },
-  postDescription: { color: colors.text, fontSize: 15, lineHeight: 22, marginTop: 12 },
+  postTitle: {
+    color: colors.text,
+    fontSize: 18,
+    fontWeight: "700",
+    marginBottom: 6,
+  },
+  postDescription: {
+    color: colors.text,
+    fontSize: 15,
+    lineHeight: 22,
+    marginTop: 12,
+  },
   imageContainer: {
     width: "100%",
     height: 220,

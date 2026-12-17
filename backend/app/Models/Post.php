@@ -62,6 +62,30 @@ class Post extends Model
     }
 
     /**
+     * Get the likes for the post.
+     */
+    public function likes(): HasMany
+    {
+        return $this->hasMany(Like::class, 'post_id');
+    }
+
+    /**
+     * Get the likes count for the post.
+     */
+    public function getLikesCountAttribute(): int
+    {
+        return $this->likes()->count();
+    }
+
+    /**
+     * Check if the given user has liked this post.
+     */
+    public function isLikedBy(User $user): bool
+    {
+        return $this->likes()->where('user_id', $user->id)->exists();
+    }
+
+    /**
      * Get the full image URL for the post.
      */
     public function getImageUrlAttribute(): ?string

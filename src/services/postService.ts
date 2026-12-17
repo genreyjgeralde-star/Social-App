@@ -18,6 +18,8 @@ export interface Post {
   image_url: string | null;
   user_id: number;
   comments_count: number;
+  likes_count: number;
+  liked: boolean;
   user: User;
   created_at: string;
   updated_at: string;
@@ -67,6 +69,21 @@ export interface Comment {
 
 export interface CommentData {
   content: string;
+}
+
+export interface LikeResponse {
+  liked: boolean;
+  likes_count: number;
+}
+
+export interface ProfileUpdateData {
+  hometown?: string;
+  birthdate?: string;
+}
+
+export interface ProfileUpdateResponse {
+  message: string;
+  user: User;
 }
 
 export interface ProfileUpdateData {
@@ -203,6 +220,12 @@ const postService = {
   async deleteComment(commentId: number): Promise<void> {
     await api.delete(`/comments/${commentId}`);
   },
+
+  // Toggle like on a post
+ async toggleLike(postId: number): Promise<{ liked: boolean; likes_count: number }> {
+  const response = await api.post(`/posts/${postId}/like`);
+  return response.data;
+}
 };
 
 export default postService;

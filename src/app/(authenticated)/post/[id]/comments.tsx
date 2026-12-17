@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { colors } from "../../../../theme/colors";
+import React, { useCallback, useEffect, useState } from "react";
 import {
+  Alert,
   FlatList,
   Image,
   KeyboardAvoidingView,
@@ -9,14 +11,12 @@ import {
   Text,
   TextInput,
   View,
-  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter, useLocalSearchParams } from "expo-router";
-import { colors } from "../../../../theme/colors";
-import postService from "../../../../services/postService";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "../../../../context/AuthContext";
+import postService from "../../../../services/postService";
 
 const formatTime = (dateString: string) => {
   if (!dateString) return "";
@@ -32,6 +32,18 @@ const formatTime = (dateString: string) => {
   if (diffHours < 24) return `${diffHours}h`;
   return `${diffDays}d`;
 };
+
+interface PostData {
+  id: number;
+  title: string;
+  description: string;
+  image_url: string | null;
+  user_id: number;
+  comments_count: number;
+  likes_count: number;
+  liked: boolean;
+  user: { name: string; email: string; profile_picture_url: string | null };
+}
 
 interface CommentInputProps {
   newComment: string;
@@ -85,7 +97,8 @@ export default function CommentsScreen() {
     image_url: string | null;
     user_id: number;
     comments_count: number;
-    created_at?: string;
+    likes_count: number;
+    liked: boolean;
     user: { name: string; email: string; profile_picture_url: string | null };
   } | null>(null);
   const [comments, setComments] = useState<any[]>([]);
@@ -189,6 +202,20 @@ export default function CommentsScreen() {
       ],
     );
   }, []);
+
+  const handleToggleLike = useCallback(async () => {
+    if (!post) return;
+
+    try {
+      const response = await postService.toggleLike(postId);
+      setPost((prev) => (prev ? { ...prev, ...response } : null));
+    } catch (error: any) {
+      Alert.alert(
+        "Error",
+        error.response?.data?.message || "Failed to update like",
+      );
+    }
+  }, [postId]);
 
   const renderPost = (currentPost: any) => (
     <View style={styles.postCard}>
